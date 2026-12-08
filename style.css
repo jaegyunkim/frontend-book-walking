@@ -701,10 +701,11 @@ button.act:focus-visible, .brand:focus-visible, .clear-btn:focus-visible, .eye-b
 /* ---- v0.5.1 모든 화면을 휴대폰 폭 한 칸으로(PC에서도 모바일 웹과 같은 비율) ---- */
 :root { --frame: 480px; }
 .tabbar { left: 0; right: 0; margin-inline: auto; max-width: var(--frame); }
+.login-view { max-width: var(--frame); margin-inline: auto; } /* 로그인 화면도 같은 칸(예전엔 화면 전체 폭에 카드만 떠 있었다) */
 .toast { max-width: calc(min(100vw, var(--frame)) - 32px); }
 @media (min-width: 481px) {
   html, body { background: #e6e4dd; }
-  .app, .login-view.app-frame { min-height: 100vh; min-height: 100dvh; background: var(--paper); box-shadow: 0 0 0 1px var(--hair), 0 18px 48px rgba(31,42,36,.10); }
+  .app, .login-view { min-height: 100vh; min-height: 100dvh; background: var(--paper); box-shadow: 0 0 0 1px var(--hair), 0 18px 48px rgba(31,42,36,.10); }
   .tabbar { border-left: 1px solid var(--hair); border-right: 1px solid var(--hair); }
   .tabbar::after { left: -1px; right: -1px; }
 }
