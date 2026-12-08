@@ -94,8 +94,8 @@ test('도움말: 설정 창에서 열고, 보관·위치·한도 문구는 로�
 });
 test('화면마다 h1 하나(오늘은 숨김 제목), 좁은 머리줄은 줄바꿈 대신 둘째 줄로', () => {
   const h = read('index.html'), c = read('style.css');
-  assert.match(h, /<h1 id="planTitle" class="visually-hidden">오늘의 북 워킹<\/h1>/);
-  for (const t of ['상황별 베스트', '내 책장', '북 워킹 일기', '내 북 워킹 기록', '의견 보내기']) assert.match(h, new RegExp(`<h1>${t}</h1>`));
+  assert.match(h, /<h1 id="planTitle" class="visually-hidden">오늘의책<\/h1>/);
+  for (const t of ['상황별 베스트', '내 책장', '오늘의책 일기', '내 오늘의책 기록', '의견 보내기']) assert.match(h, new RegExp(`<h1>${t}</h1>`));
   assert.match(c, /\.top \{ flex-wrap: wrap;/); assert.match(c, /\.timer \{ flex: none; white-space: nowrap;/);
   assert.match(c, /html \{ scroll-padding-top: calc\(var\(--top-h, 64px\) \+ 8px\); scroll-padding-bottom:/);
   assert.match(c, /@media \(max-width: 374px\) \{ \.diary-form \.row \{ flex-direction: column;/);

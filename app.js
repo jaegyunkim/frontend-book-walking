@@ -1,5 +1,5 @@
 import { ROLE_LABEL, DAY_NOTE, policyText, logoutUsage, nextLoginText, timesKo } from './role-policy.js?v=0.4.28';
-// 북 워킹 모바일 웹. 로그인·세션은 frontend-go-fishing/auth.js 를 그대로 쓴다(토큰은 sessionStorage, 서버가 만료 최종 판단).
+// 오늘의책 모바일 웹. 로그인·세션은 frontend-go-fishing/auth.js 를 그대로 쓴다(토큰은 sessionStorage, 서버가 만료 최종 판단).
 import { state, api, health, login, logout, startTimer, setOnAuthLost, setOnMustChange, saveAuth, syncAccount, remaining, sessionMinutes, loginQuota } from './auth.js?v=0.4.28';
 
 import { createDestinationDialog, pointOf } from './destination.js?v=0.1.8';
@@ -69,7 +69,7 @@ function askBeforePlan() {
     const empty = !sel.situation && !sel.companion;
     $('#askTitle').textContent = empty ? 'AI가 알아서 골라 드릴까요?' : '이대로 만들어 볼까요?';
     $('#askMsg').innerHTML = empty
-      ? `상황이나 함께 걷는 분을 골라 주시면 더 꼭 맞는 길과 책을 찾아 드려요.<br>고르지 않으셔도 괜찮아요. 그동안 만들어 주신 북 워킹 기록과 <b>${where}</b>${eulReul($('#origin').value)} 바탕으로 AI가 오늘에 어울리는 길과 책을 골라 드릴게요.`
+      ? `상황이나 함께 걷는 분을 골라 주시면 더 꼭 맞는 길과 책을 찾아 드려요.<br>고르지 않으셔도 괜찮아요. 그동안 만들어 주신 오늘의책 기록과 <b>${where}</b>${eulReul($('#origin').value)} 바탕으로 AI가 오늘에 어울리는 길과 책을 골라 드릴게요.`
       : `${!sel.situation ? '어떤 걷기인지' : '누구와 걷는지'}도 알려 주시면 더 잘 맞춰 드려요. 그대로 두셔도 <b>${where}</b>의 오늘 날씨와 그동안의 기록에 맞춰 골라 드릴게요.`;
     $('#askGo').textContent = empty ? 'AI에게 맡기기' : '이대로 만들기';
   };
@@ -94,13 +94,13 @@ $('#planForm').onsubmit = async e => {
   localStorage.setItem('bookwalking.origin', $('#origin').value.trim());
   const btn = $('#btnPlan'); planning = true; btn.disabled = true; btn.textContent = '데이터 모으는 중…';
   const steps = ['기상청 예보', '에어코리아 미세먼지', '두루누비 걷기길', '예스24 상황별 베스트', 'AI 도서 추천', '주변 서점·관광지'];
-  let i = 0; $('#planResult').innerHTML = `<div class="loading">북 워킹을 만들고 있어요 · <b id="stepName">${steps[0]}</b></div>`;
+  let i = 0; $('#planResult').innerHTML = `<div class="loading">오늘의책을 만들고 있어요 · <b id="stepName">${steps[0]}</b></div>`;
   const tick = setInterval(() => { i = (i + 1) % steps.length; const s = $('#stepName'); if (s) s.textContent = steps[i]; }, 900);
   try {
     const r = await api('/v1/plans', { method: 'POST', body: JSON.stringify({ origin, date: dateValue(), situation: sel.situation, companion: sel.companion, message: $('#message').value.trim() || undefined }), timeoutMs: 90000 });
     lastPlan = r; renderPlan(r); refreshUsage();
   } catch (err) { if (err.code === 'AI_CREDIT_EXHAUSTED') refreshUsage(); $('#planResult').innerHTML = `<p class="msg">${esc(err.message)}</p>`; }
-  finally { clearInterval(tick); planning = false; btn.textContent = '북 워킹 만들기'; renderTokens(); }
+  finally { clearInterval(tick); planning = false; btn.textContent = '오늘의책 만들기'; renderTokens(); }
 };
 
 // ---------- 산책 예정일의 날씨 카드(캔바 시안 v0.4.18): 상태 칩 + 팁 + 시간별 예보 칸(카드 너비를 고르게 채움) ----------
@@ -137,7 +137,7 @@ function renderPlan({ id, plan: p, voice, script = null }) {
   }
   const nearbyList = (arr, title, note = '') => arr?.length ? `<div class="sec"><h3>${title}<small>${note}</small></h3>${tapHint('이름을 누르면 안내 페이지가, 상세 정보를 누르면 가는 길·이동 비용이 열려요')}<ul class="places">${arr.map(x => `<li><span>${safeUrl(x.url) ? `<a class="ext" href="${esc(x.url)}" target="_blank" rel="noopener">${esc(x.name)}</a>` : esc(x.name)} <small class="muted">${esc(x.category ?? x.type ?? '')}</small><br>${detailButton(x, x.category ?? x.type ?? title)}</span><span class="d">${x.distanceM != null ? km(x.distanceM) : ''}</span></li>`).join('')}</ul></div>` : '';
   $('#planResult').innerHTML = `
-    <h2 class="visually-hidden">북 워킹 결과</h2>
+    <h2 class="visually-hidden">오늘의책 결과</h2>
     <p id="planTokenTag" class="token-tag" hidden></p>
     <div class="metric-strip">
       <div class="metric"><div class="metric-num ${w.gate}">${w.score}</div><div class="metric-label">${esc(w.gateName)}</div></div>
@@ -145,7 +145,7 @@ function renderPlan({ id, plan: p, voice, script = null }) {
       <div class="metric"><div class="metric-num">${p.weather.air ? esc(p.weather.air.gradeName) : s?.popMax != null ? s.popMax + '%' : '-'}</div><div class="metric-label">${p.weather.air ? `미세먼지 PM10 ${p.weather.air.pm10 ?? '-'}` : '강수확률 최대'}</div></div>
     </div>
     ${evidenceHtml(w.evidence)}
-    ${p.auto ? `<p class="auto-note">✨ AI 맞춤 추천 · ${p.auto.basis === 'history' ? `최근 북 워킹 ${p.auto.plans}번의 기록에서 자주 고르신 '${esc(p.situation.label)}'${p.auto.companion ? '·' + esc(({ solo: '혼자', pair: '둘이', family: '아이·가족', group: '여럿이' })[p.auto.companion] ?? '') : ''}을(를)` : '오늘 날씨에 맞춰 상황을'} 골랐어요. 출발지는 ${esc(p.place)}.</p>` : ''}
+    ${p.auto ? `<p class="auto-note">✨ AI 맞춤 추천 · ${p.auto.basis === 'history' ? `최근 오늘의책 ${p.auto.plans}번의 기록에서 자주 고르신 '${esc(p.situation.label)}'${p.auto.companion ? '·' + esc(({ solo: '혼자', pair: '둘이', family: '아이·가족', group: '여럿이' })[p.auto.companion] ?? '') : ''}을(를)` : '오늘 날씨에 맞춰 상황을'} 골랐어요. 출발지는 ${esc(p.place)}.</p>` : ''}
     <div class="card-lines">${p.card.map(l => `<p>${esc(l)}</p>`).join('')}</div>
     ${weatherCard(w, hours)}
     <div class="audio" id="audioBox"><h3>🎧 2분 오디오 워킹</h3><p class="muted">날씨·코스·책을 엮은 대본을 AI가 쓰고 음성으로 읽어 드려요. 걷기 직전에 들어 보세요.</p><button class="primary" type="button" id="btnScript">오디오 워킹 만들기</button></div>
@@ -244,9 +244,9 @@ async function loadDiary() {
   $('#diaryDate').value ||= kstDate(0);
   try {
     const r = await api('/v1/me/walks');
-    $('#diaryStats').innerHTML = `<div class="metric"><div class="metric-num">${r.stats.walks}</div><div class="metric-label">북 워킹 횟수</div></div><div class="metric"><div class="metric-num">${r.stats.courses}</div><div class="metric-label">걸은 코스</div></div><div class="metric"><div class="metric-num">${r.stats.books}</div><div class="metric-label">함께한 책</div></div>`;
+    $('#diaryStats').innerHTML = `<div class="metric"><div class="metric-num">${r.stats.walks}</div><div class="metric-label">오늘의책 횟수</div></div><div class="metric"><div class="metric-num">${r.stats.courses}</div><div class="metric-label">걸은 코스</div></div><div class="metric"><div class="metric-num">${r.stats.books}</div><div class="metric-label">함께한 책</div></div>`;
     walkRows = new Map(r.walks.map(w => [String(w.id), w]));
-    $('#diaryList').innerHTML = r.walks.map(w => `<li><div class="when">${esc(String(w.walkedOn).slice(0, 10))} ${w.rating ? '★'.repeat(w.rating) : ''}</div><b>${esc(w.courseName ?? '코스 없음')}</b>${w.bookTitle ? ` · 『${esc(w.bookTitle)}』` : ''}${w.note ? `<p>${esc(w.note)}</p>` : ''}${deleteButton(w)}</li>`).join('') || '<li class="empty">첫 북 워킹을 기록해 보세요.</li>';
+    $('#diaryList').innerHTML = r.walks.map(w => `<li><div class="when">${esc(String(w.walkedOn).slice(0, 10))} ${w.rating ? '★'.repeat(w.rating) : ''}</div><b>${esc(w.courseName ?? '코스 없음')}</b>${w.bookTitle ? ` · 『${esc(w.bookTitle)}』` : ''}${w.note ? `<p>${esc(w.note)}</p>` : ''}${deleteButton(w)}</li>`).join('') || '<li class="empty">첫 오늘의책을 기록해 보세요.</li>';
     $('#diaryList').querySelectorAll('[data-walk-del]').forEach(b => b.onclick = () => askDeleteWalk(b));
   } catch (e) { $('#diaryList').innerHTML = `<li class="msg">${esc(e.message)}</li>`; }
 }
@@ -288,7 +288,7 @@ function go(tab) {
   if (tab === 'diary') loadDiary();
   if (tab === 'history') loadHistory();
   if (tab !== 'plan') hideTipView(); else if (tipData && !tipClosed) $('#todayTip').hidden = false;
-  const h1 = document.querySelector(`#tab-${tab} h1`); document.title = (tab === 'plan' || !h1 ? '' : h1.textContent + ' · ') + '북 워킹 · Book Walking'; // 화면마다 제목(h1)과 문서 제목을 맞춘다
+  const h1 = document.querySelector(`#tab-${tab} h1`); document.title = (tab === 'plan' || !h1 ? '' : h1.textContent + ' · ') + '오늘의책'; // 화면마다 제목(h1)과 문서 제목을 맞춘다
   window.scrollTo({ top: 0 });
 }
 document.querySelectorAll('.tabbar button').forEach(b => b.onclick = () => go(b.dataset.tab));
@@ -410,7 +410,7 @@ const goBtn = (tab, label, ico) => `<div class="actions empty-go"><button type="
 document.addEventListener('click', e => { const b = e.target.closest('[data-go]'); if (b && !b.closest('.tabbar')) go(b.dataset.go); });
 const actBtn = (label, ico = '💬', go = '›') => `<span class="act-ico" aria-hidden="true">${ico}</span><span class="act-label">${esc(label)}</span><span class="act-go" aria-hidden="true">${go}</span>`;
 
-// ---------- 오늘의 북 워킹(하루 한 번 말풍선, 음성은 버튼을 눌렀을 때만) ----------
+// ---------- 오늘의책(하루 한 번 말풍선, 음성은 버튼을 눌렀을 때만) ----------
 let tipData = null, tipAudio = null, tipUrl = null;
 const dailyKey = () => 'bookwalking.dailyAt.' + (state.auth?.user?.id ?? '');
 let tipClosed = false;
@@ -422,7 +422,7 @@ async function showDailyTip() {
     const t = await api('/v1/suggest/daily', { timeoutMs: 30000 });
     if (!t?.available || !state.auth) return;
     localStorage.setItem(dailyKey(), kstDate(0)); tipData = t;
-    $('#todayTipBadge').textContent = `🚶 오늘의 북 워킹 · ${t.basisLabel}`;
+    $('#todayTipBadge').textContent = `🚶 오늘의책 · ${t.basisLabel}`;
     $('#todayTipText').textContent = t.text; $('#todayTipSrc').textContent = '출처: ' + t.source;
     $('#todayTipVoice').hidden = !(t.voice && t.speechId); $('#todayTipVoice').textContent = '🔊 듣기';
     if (tipUrl) { URL.revokeObjectURL(tipUrl); tipUrl = null; tipAudio = null; }
@@ -454,9 +454,9 @@ async function loadHistory() {
   const box = $('#history'); box.innerHTML = '<p class="loading">기록을 불러오는 중…</p>';
   try {
     const { plans } = await api('/v1/me/plans?limit=100');
-    if (!plans.length) { box.innerHTML = '<p class="empty">아직 만든 북 워킹이 없어요. 오늘 탭에서 첫 북 워킹을 만들어 보세요!</p>' + goBtn('plan', '첫 북 워킹 만들러 가기', '🚶'); return; }
+    if (!plans.length) { box.innerHTML = '<p class="empty">아직 만든 오늘의책이 없어요. 오늘 탭에서 첫 오늘의책을 만들어 보세요!</p>' + goBtn('plan', '첫 오늘의책 만들러 가기', '🚶'); return; }
     const days = {}; for (const p of plans) (days[kst(p.created_at).date] ??= []).push(p);
-    box.innerHTML = Object.entries(days).map(([d, ps], i) => `<details class="hist-day"${i === 0 ? ' open' : ''}><summary><b>${esc(d)}</b><span class="muted">북 워킹 ${ps.length}개</span></summary>${ps.map(p => `
+    box.innerHTML = Object.entries(days).map(([d, ps], i) => `<details class="hist-day"${i === 0 ? ' open' : ''}><summary><b>${esc(d)}</b><span class="muted">오늘의책 ${ps.length}개</span></summary>${ps.map(p => `
       <div class="hist-item">${safeUrl(p.cover) ? `<img src="${esc(p.cover)}" alt="" loading="lazy">` : '<div></div>'}<div>
         <div class="muted small-text">${esc(kst(p.created_at).time)} · ${esc(p.trip_date)} · ${esc(p.emoji ?? '')} ${esc(p.situation_label ?? p.situation ?? '')}</div>
         <b>${esc(p.sigungu ?? '')}</b> <span class="tag ${p.gate}">${esc(p.gate_name ?? p.gate ?? '')} ${p.score ?? ''}</span>
@@ -479,7 +479,7 @@ $('#opinionForm').onsubmit = async e => {
   e.preventDefault(); const text = $('#opinionText').value.trim(), m = $('#opinionMsg');
   if (!text) { m.textContent = '의견을 한 줄이라도 적어 주세요.'; return; }
   $('#opinionSend').disabled = true; m.textContent = '';
-  try { await api('/v1/opinions', { method: 'POST', body: JSON.stringify({ rating, text }) }); $('#opinionText').value = ''; $('#opinionCount').textContent = '0/500'; rating = null; setRating(null); go('plan'); toast('소중한 의견 감사합니다! 더 나은 북 워킹으로 보답할게요.'); }
+  try { await api('/v1/opinions', { method: 'POST', body: JSON.stringify({ rating, text }) }); $('#opinionText').value = ''; $('#opinionCount').textContent = '0/500'; rating = null; setRating(null); go('plan'); toast('소중한 의견 감사합니다! 더 나은 오늘의책으로 보답할게요.'); }
   catch (err) { m.textContent = err.message || '의견을 보내지 못했어요. 잠시 뒤 다시 시도해 주세요.'; }
   finally { $('#opinionSend').disabled = false; }
 };
@@ -524,7 +524,7 @@ function renderTokens() {
   $('#btnPlan').disabled = !!aiLocked || tokenLocked || planning;
   const m = $('#message');
   if (tokenLocked && m.value) { m.value = ''; m.dispatchEvent(new Event('input', { bubbles: true })); }
-  m.disabled = tokenLocked; m.placeholder = tokenLocked ? '오늘 AI 사용량을 모두 써서 새 북 워킹을 만들 수 없어요' : MSG_PLACEHOLDER;
+  m.disabled = tokenLocked; m.placeholder = tokenLocked ? '오늘 AI 사용량을 모두 써서 새 오늘의책을 만들 수 없어요' : MSG_PLACEHOLDER;
   $('#planForm').classList.toggle('token-empty', tokenLocked);
   $('#todayTipMore').classList.toggle('locked', tokenLocked); // 눌러도 만들지 않고 안내만(아래 onclick)
 }
@@ -535,7 +535,7 @@ function logoutText() {
   const lines = [`• 24시간에 ${timesKo(L?.dailySessions ?? lq.limit)}, 한 번에 ${sessionMinutes() ?? L?.sessionMinutes}분 동안 이용할 수 있어요.`];
   if (lq) lines.push('• ' + nextLoginText(lq));
   lines.push('• 15분 동안 아무 조작이 없으면 자동으로 로그아웃돼요.');
-  if (L?.dailyTokens != null) lines.push(`• AI 사용량은 하루 ${fmt(L.dailyTokens)} 토큰이에요${hasTokens() ? `(지금 ${fmt(tokensLeft())} 남음)` : ''}. 다 쓰면 그날은 새 북 워킹을 만들 수 없어요.`);
+  if (L?.dailyTokens != null) lines.push(`• AI 사용량은 하루 ${fmt(L.dailyTokens)} 토큰이에요${hasTokens() ? `(지금 ${fmt(tokensLeft())} 남음)` : ''}. 다 쓰면 그날은 새 오늘의책을 만들 수 없어요.`);
   lines.push('• ' + DAY_NOTE);
   return '이용해 주셔서 감사합니다.\n' + lines.join('\n');
 }
@@ -554,7 +554,7 @@ async function openSettings() {
     `오늘 한 질문: ${fmt(usage.today.messages)}건 (하루 최대 ${fmt(usage.limits.dailyMessages)}건)`,
     loginQuota() ? `최근 24시간 로그인: ${fmt(loginQuota().used)}번 (24시간에 최대 ${fmt(loginQuota().limit)}번)` : `로그인: 24시간에 최대 ${fmt(usage.limits.dailySessions)}번`,
     hasTokens() ? `오늘 남은 AI 사용량: ${tokenText()} 토큰` : '',
-    '※ 토큰은 AI가 요청을 읽고 북 워킹·오디오 대본을 만드는 데 쓰는 양이에요. 한마디가 길거나 결과가 자세할수록 많이 줄어요.',
+    '※ 토큰은 AI가 요청을 읽고 오늘의책·오디오 대본을 만드는 데 쓰는 양이에요. 한마디가 길거나 결과가 자세할수록 많이 줄어요.',
     DAY_NOTE
   ].filter(Boolean).join('\n') : '사용량을 확인할 수 없어요.';
   $('#settingsDialog').showModal();

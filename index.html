@@ -4,8 +4,8 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#F7F5EF">
-  <meta name="description" content="북 워킹 — 오늘 날씨에 걷기 좋은 길과 그 길에 어울리는 책, 2분 오디오 워킹까지 골라 주는 도서 AI 에이전트">
-  <title>북 워킹 · Book Walking</title>
+  <meta name="description" content="오늘의책 — 오늘 날씨에 걷기 좋은 길과 그 길에 어울리는 책, 2분 오디오 워킹까지 골라 주는 도서 AI 에이전트">
+  <title>오늘의책</title>
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" href="assets/icon.svg" type="image/svg+xml">
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -18,7 +18,7 @@
   <section id="loginView" class="login-view" hidden>
     <div class="login-card">
       <img class="login-hero" src="assets/login-hero.svg?v=0.4.28" alt="" width="420" height="150">
-      <p class="eyebrow">BOOK WALKING · 걷기와 책</p>
+      <p class="eyebrow">오늘의책 · 걷기와 책</p>
       <h1 class="login-title">걷고, 읽고,<br><em>쉬어 가요</em></h1>
       <form id="loginForm" autocomplete="on">
         <label class="field"><span>아이디(이메일)</span><span class="clearable"><input id="loginId" data-clearable name="username" inputmode="email" autocomplete="username" autocapitalize="none" spellcheck="false" required maxlength="254"><button type="button" class="clear-btn" aria-label="입력한 아이디 지우기" hidden><svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><circle cx="10" cy="10" r="9"/><path d="M7 7l6 6M13 7l-6 6"/></svg></button></span></label>
@@ -81,18 +81,18 @@
   <dialog id="settingsDialog"><form method="dialog">
     <div class="row between"><h2>계정 설정</h2><button value="cancel" class="ghost small">닫기</button></div>
     <p id="accountInfo"></p><p id="usageInfo" class="muted pre"></p>
-    <div class="stack"><button type="button" id="btnHistory2" class="ghost">내 북 워킹 기록</button><button type="button" id="btnPlaces" class="ghost">자주 걷는 곳 고치기</button><button type="button" id="btnPw" class="ghost">비밀번호 변경</button><button type="button" id="btnHelp" class="ghost">도움말 · 자주 묻는 질문</button></div>
+    <div class="stack"><button type="button" id="btnHistory2" class="ghost">내 오늘의책 기록</button><button type="button" id="btnPlaces" class="ghost">자주 걷는 곳 고치기</button><button type="button" id="btnPw" class="ghost">비밀번호 변경</button><button type="button" id="btnHelp" class="ghost">도움말 · 자주 묻는 질문</button></div>
   </form></dialog>
   <!-- 도움말(FAQ): 화면·코드로 확인되는 내용만. 보관·위치·한도 문구는 로그인 화면 '이용 안내'를 그대로 옮겨 쓴다(app.js openHelp) -->
   <dialog id="helpDialog" aria-labelledby="helpTitle">
     <div class="row between"><h2 id="helpTitle">도움말</h2><button type="button" id="helpClose" class="ghost small">닫기</button></div>
-    <p class="muted">북 워킹을 쓰다 궁금한 점을 모았어요. 질문을 누르면 답이 펼쳐져요.</p>
+    <p class="muted">오늘의책을 쓰다 궁금한 점을 모았어요. 질문을 누르면 답이 펼쳐져요.</p>
     <div class="faq">
-      <details><summary>북 워킹은 어떤 서비스인가요?</summary><p>출발지와 날짜를 고르면 기상청 예보와 에어코리아 미세먼지로 걷기 지수를 알려 드리고, 두루누비 걷기 코스와 예스24 상황별 베스트 책을 함께 골라 드리는 모바일 웹이에요. 상황·누구와·한마디는 고르지 않아도 돼요.</p><p>걷기 지수와 추천은 참고용 안내예요. 나서기 전에 날씨와 현장 상황을 한 번 더 확인해 주세요.</p></details>
+      <details><summary>오늘의책은 어떤 서비스인가요?</summary><p>출발지와 날짜를 고르면 기상청 예보와 에어코리아 미세먼지로 걷기 지수를 알려 드리고, 두루누비 걷기 코스와 예스24 상황별 베스트 책을 함께 골라 드리는 모바일 웹이에요. 상황·누구와·한마디는 고르지 않아도 돼요.</p><p>걷기 지수와 추천은 참고용 안내예요. 나서기 전에 날씨와 현장 상황을 한 번 더 확인해 주세요.</p></details>
       <details><summary>앱을 설치해야 하나요?</summary><p>아니요. 휴대전화 브라우저에서 바로 쓰는 모바일 웹이라 따로 설치하지 않아도 돼요.</p></details>
       <details><summary>어떻게 이용을 시작하나요?</summary><p>로그인 화면의 <b>처음이에요 · 이용 신청하기</b>에서 신청해 주세요. 관리자가 확인한 뒤 신청하신 이메일로 임시 비밀번호를 안내해 드려요. 처음 로그인하면 새 비밀번호를 정해요.</p></details>
       <details><summary>현재 위치를 꼭 허용해야 하나요?</summary><p>아니요. 출발지는 <b>현재 위치</b> 말고도 <b>주소로 추가</b>에서 동네 이름을 찾아 고를 수 있어요. 자주 걷는 곳은 최대 5곳 저장할 수 있고, 정확한 주소는 저장하지 않고 시·군·구·동 이름과 약 1km 단위 위치만 저장해요.</p><p data-note="noteLocation"></p></details>
-      <details><summary>걷기 지수의 근거는 어디서 보나요?</summary><p>결과 화면의 걷기 지수 아래 <b>근거 보기</b>를 누르면 어떤 자료를 언제 기준으로 썼는지, 받지 못했거나 오래된 자료가 있는지 보여 드려요. 예전에 만든 북 워킹에는 근거가 없을 수 있어요.</p></details>
+      <details><summary>걷기 지수의 근거는 어디서 보나요?</summary><p>결과 화면의 걷기 지수 아래 <b>근거 보기</b>를 누르면 어떤 자료를 언제 기준으로 썼는지, 받지 못했거나 오래된 자료가 있는지 보여 드려요. 예전에 만든 오늘의책에는 근거가 없을 수 있어요.</p></details>
       <details><summary>음성은 꼭 들어야 하나요?</summary><p>아니요. 결과 화면에서 <b>오디오 워킹 만들기</b>를 눌러야 대본을 만들고, <b>음성으로 듣기</b>를 눌러야 소리가 나와요. 대본을 만들 때도 AI 사용량이 줄어요. 걸으면서 들을 때는 주변 소리와 차를 살펴 주세요.</p></details>
       <details><summary>책 정보는 어디서 오나요?</summary><p>예스24 상황별 베스트와 예스24 검색 결과를 보여 드려요. 책의 <b>예스24</b> 버튼을 누르면 예스24 상품 페이지가 열려요. 마음에 드는 책은 <b>책장에 담기</b>로 책장에 모을 수 있어요(최대 100권).</p></details>
       <details><summary>이용 시간이나 횟수에 제한이 있나요?</summary><p>네. 한도는 계정 역할과 계정마다 다르고, 로그인 횟수는 최근 24시간 기준으로 세요. 내 계정의 한도와 남은 사용량은 <b>계정 설정</b>에서 볼 수 있어요.</p><p data-note="loginPolicy"></p><p data-note="noteSession"></p></details>
@@ -118,22 +118,22 @@
   </dialog>
   <div id="appView" class="app" hidden>
     <header class="top">
-      <a class="brand" id="brandHome" href="./" aria-label="북 워킹 홈(오늘)으로 가기"><img src="assets/icon.svg" alt="" width="30" height="30"><div><b>북 워킹</b><small>Book Walking</small></div></a>
+      <a class="brand" id="brandHome" href="./" aria-label="오늘의책 홈(오늘)으로 가기"><img src="assets/icon.svg" alt="" width="30" height="30"><div><b>오늘의책</b><small>걷기와 책</small></div></a>
       <span id="timer" class="timer" role="timer" title="남은 이용 시간" hidden></span><div class="top-right"><button id="btnHistory" class="icon-btn" type="button" aria-label="내 기록" title="내 기록"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/></svg></button><button id="btnSettings" class="icon-btn" type="button" aria-label="계정 설정" title="계정 설정"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 3v2.5M12 18.5V21M3 12h2.5M18.5 12H21M5.6 5.6l1.8 1.8M16.6 16.6l1.8 1.8M5.6 18.4l1.8-1.8M16.6 7.4l1.8-1.8"/></svg></button><a id="btnAdmin" class="ghost admin-link" href="admin.html" hidden>관리자</a><button id="btnLogout" class="ghost" type="button">로그아웃</button></div>
     </header>
     <div id="toast" class="toast" role="status" hidden></div>
     <div id="aiLock" class="ai-lock" role="alert" hidden><h2>잠시 이용이 어려워요</h2><p id="aiLockMsg"></p></div>
     <div id="todayTip" class="today-tip" role="status" aria-live="polite" hidden>
-      <div class="today-tip-head"><span id="todayTipBadge">🚶 오늘의 북 워킹</span><button type="button" id="todayTipClose" aria-label="닫기">✕</button></div>
+      <div class="today-tip-head"><span id="todayTipBadge">🚶 오늘의책</span><button type="button" id="todayTipClose" aria-label="닫기">✕</button></div>
       <p id="todayTipText"></p>
       <div class="today-tip-actions actions" role="group" aria-label="오늘의 추천으로 만들기"><div id="todayTipHint" class="actions-hint" hidden>👇 버튼을 누르면 이 조건으로 바로 만들어 드려요</div><button type="button" id="todayTipMore" class="act"><span class="act-ico" aria-hidden="true">🚶</span><span class="act-label">이 조건으로 만들기</span><span class="act-go" aria-hidden="true">›</span></button><button type="button" id="todayTipVoice" class="ghost small" hidden>🔊 듣기</button></div>
       <p id="todayTipSrc" class="muted small-text"></p>
     </div>
 
     <main>
-      <!-- 오늘의 북 워킹 -->
+      <!-- 오늘의책 -->
       <section id="tab-plan" class="tab active" aria-labelledby="planTitle">
-        <h1 id="planTitle" class="visually-hidden">오늘의 북 워킹</h1>
+        <h1 id="planTitle" class="visually-hidden">오늘의책</h1>
         <form id="planForm" class="plan-form">
           <h2>어디서, 언제 걸을까요?</h2>
           <p class="plan-lead">출발지와 날짜만 골라도 충분해요. 나머지는 고르지 않으면 AI가 맞춰 드려요.</p>
@@ -146,7 +146,7 @@
           <div class="field"><span>상황 <small class="opt">선택</small><em>예스24 상황별 베스트에서 책을 골라요</em></span><div id="situationChips" class="chips wrap sit-grid" aria-busy="true" role="radiogroup" aria-label="상황(선택)"></div></div>
           <div class="field"><span>누구와 <small class="opt">선택</small></span><div id="companionChips" class="chips who-grid" role="radiogroup" aria-label="누구와 걷는지(선택)"></div></div>
           <label class="field"><span>한마디 <small class="opt">선택</small><em>상황을 몰라도 말로 하면 AI가 골라요</em></span><span class="clearable area"><textarea id="message" data-clearable rows="2" maxlength="300" placeholder="예: 토요일에 아이랑 가볍게 걷고 그림책도 읽고 싶어요"></textarea><button type="button" class="clear-btn" aria-label="입력한 한마디 모두 지우기" hidden><svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><circle cx="10" cy="10" r="9"/><path d="M7 7l6 6M13 7l-6 6"/></svg></button></span></label>
-          <button type="submit" id="btnPlan" class="primary block">북 워킹 만들기</button>
+          <button type="submit" id="btnPlan" class="primary block">오늘의책 만들기</button>
           <p id="tokenLeft" class="token-left" aria-live="polite" hidden></p>
         </form>
         <div id="planResult" class="result" aria-live="polite"></div>
@@ -174,7 +174,7 @@
 
       <!-- 걷기 일기 -->
       <section id="tab-diary" class="tab" aria-label="걷기 일기">
-        <h1>북 워킹 일기</h1>
+        <h1>오늘의책 일기</h1>
         <div id="diaryStats" class="metric-strip small"></div>
         <form id="diaryForm" class="diary-form">
           <label class="field"><span>걸은 코스</span><input id="diaryCourse" maxlength="120" placeholder="예: 해파랑길 2코스"></label>
@@ -187,7 +187,7 @@
       </section>
       <!-- 내 기록 -->
       <section id="tab-history" class="tab" aria-label="내 기록">
-        <h1>내 북 워킹 기록</h1>
+        <h1>내 오늘의책 기록</h1>
         <p class="muted">최근 30일 동안 만든 플랜을 날짜별로 보여 드려요. <b>다시 보기</b>는 그때 결과를, <b>오늘 다시</b>는 같은 조건으로 오늘 날씨에 맞춰 새로 만들어요.</p>
         <div id="history" class="history"></div>
       </section>
@@ -195,7 +195,7 @@
       <section id="tab-opinion" class="tab" aria-label="의견 보내기">
         <form id="opinionForm" class="opinion-form" autocomplete="off">
           <h1>의견 보내기</h1>
-          <p class="muted">북 워킹을 써 보시니 어떠셨나요? 좋았던 점, 불편했던 점, 바라는 점을 편하게 남겨 주세요.</p>
+          <p class="muted">오늘의책을 써 보시니 어떠셨나요? 좋았던 점, 불편했던 점, 바라는 점을 편하게 남겨 주세요.</p>
           <div class="field"><span>만족도(선택)</span><div class="stars" role="radiogroup" aria-label="만족도"><button type="button" class="star" role="radio" aria-checked="false" data-v="1" aria-label="1점">★</button><button type="button" class="star" role="radio" aria-checked="false" data-v="2" aria-label="2점">★</button><button type="button" class="star" role="radio" aria-checked="false" data-v="3" aria-label="3점">★</button><button type="button" class="star" role="radio" aria-checked="false" data-v="4" aria-label="4점">★</button><button type="button" class="star" role="radio" aria-checked="false" data-v="5" aria-label="5점">★</button></div></div>
           <label class="field"><span>의견 <em id="opinionCount">0/500</em></span><textarea id="opinionText" maxlength="500" rows="6" placeholder="예) 아이와 걷기 좋은 코스가 더 가까웠으면 좋겠어요."></textarea></label>
           <p class="muted small-text">비밀번호·집 주소 같은 개인정보는 적지 말아 주세요. 하루 5번까지 보낼 수 있어요.</p>

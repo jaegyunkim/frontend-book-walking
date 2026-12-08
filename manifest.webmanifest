@@ -1,6 +1,6 @@
 {
-  "name": "북 워킹 · Book Walking",
-  "short_name": "북 워킹",
+  "name": "오늘의책",
+  "short_name": "오늘의책",
   "description": "날씨를 보고 걷기 좋은 길과 그 길에 어울리는 책을 골라 주는 도서 AI 에이전트",
   "lang": "ko",
   "start_url": "./",

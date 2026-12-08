@@ -2,7 +2,7 @@ import { ROLE_LABEL, policyText, limitsText, DAY_NOTE } from './role-policy.js?v
 import { approvalMailto } from './approval-email.js?v=0.1.7';
 import { visitsHtml } from './admin-visits.js?v=0.4.28';
 import { regResendButton, findAccountId, resendConfirmHtml, resendDone, resendFail } from './admin-resend.js?v=0.4.28';
-// 북 워킹 관리자 화면(backend-go-fishing/frontend-go-fishing 운영관리와 동일 구성 + 플랜·코스 탭): 계정·세션·사용량·대화 로그·로그인/작업 기록. 관리자 계정으로 로그인한 탭에서만 동작.
+// 오늘의책 관리자 화면(backend-go-fishing/frontend-go-fishing 운영관리와 동일 구성 + 플랜·코스 탭): 계정·세션·사용량·대화 로그·로그인/작업 기록. 관리자 계정으로 로그인한 탭에서만 동작.
 import { state, api, health, startTimer, syncAccount, setOnAuthLost, logout } from './auth.js?v=0.4.28';
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -299,7 +299,7 @@ const views = {
   },
   async plans() {
     const [{ plans }, h] = await Promise.all([api('/v1/admin/plans?limit=100'), api('/healthz', { noAuth: true })]);
-    view.innerHTML = `<div class="tool"><h2>북 워킹 플랜(최근 100)</h2><div class="acts"><button id="syncCourses">두루누비 코스 지금 동기화</button></div></div>
+    view.innerHTML = `<div class="tool"><h2>오늘의책 플랜(최근 100)</h2><div class="acts"><button id="syncCourses">두루누비 코스 지금 동기화</button></div></div>
     <p class="sub">두루누비 코스 ${n(h.courses?.count)}개 · 마지막 동기화 ${dt(h.courses?.syncedAt)} · 매일 05시 이후 자동 동기화 · 백엔드 v${esc(h.version)}</p>
     <div class="scroll"><table class="tbl"><tr><th>만든 시각</th><th>날짜</th><th>지역</th><th>상황</th><th class="num">걷기 지수</th><th>코스</th><th>책</th></tr>
     ${plans.map(p => `<tr><td>${dt(p.created_at)}</td><td>${esc(p.trip_date)}</td><td>${esc(p.sigungu ?? '')}</td><td>${esc(p.situation ?? '')}</td><td class="num">${p.score ?? '-'} <span class="pill ${p.gate === 'go' ? 'ok' : p.gate === 'indoor' ? 'bad' : 'warn'}">${esc({ go: '좋음', caution: '주의', indoor: '실내' }[p.gate] ?? p.gate ?? '')}</span></td><td>${esc(p.course ?? '-')}</td><td>${esc(p.book ?? '-')}</td></tr>`).join('')}</table></div>${plans.length ? '' : '<div class="card"><p class="sub">아직 만든 플랜이 없어요.</p></div>'}`;
