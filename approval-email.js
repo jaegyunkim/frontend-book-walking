@@ -7,7 +7,7 @@ export function approvalMailto(loginId, temporaryPassword) {
   if (typeof temporaryPassword !== 'string' || !temporaryPassword) throw new Error('임시 비밀번호가 없어요.');
   const subject = '오늘의책, 가입이 승인됐어요!';
   const body = [
-    '안녕하세요! 오늘 걷기 좋은 길과 그 길에 어울리는 책을 골라 드리는 ‘오늘의책’에 오신 것을 환영해요.',
+    '안녕하세요! 오늘 걷기 좋은 길과 그 길에 어울리는 책을 추천 드리는 ‘오늘의책’에 오신 것을 환영해요.',
     '',
     '신청하신 가입이 승인됐어요. 아래 주소에서 서비스를 이용해 주세요.',
     'https://jaegyunkim.github.io/frontend-book-walking/',
