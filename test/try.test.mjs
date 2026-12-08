@@ -1,4 +1,4 @@
-// 가입 없이 체험(try.html) → 가입 유도 (v0.5.0). 구성은 frontend-tail-trail 체험판을 따른다.
+// 가입 없이 체험(try.html) → 가입 유도 (v0.5.1). 구성은 frontend-tail-trail 체험판을 따른다.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';

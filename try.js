@@ -2,9 +2,9 @@
 // 결과는 '걷기 지수·날씨 + 걷기 코스 1곳 + 책 1권'까지만 보여 주고, 나머지(코스·책 더, 오디오 워킹, 주변 서점·관광지·실내 독서 공간)는
 // 제목만 두고 내용을 비워 가입으로 안내한다. 서버가 그 데이터를 아예 보내지 않으므로 화면에서 가린 게 아니라 원래 없는 것이다.
 // 구성은 frontend-tail-trail 의 try.js 를 따른다. 로그인·토큰은 쓰지 않는다.
-import { api } from './auth.js?v=0.5.0';
-import { bindRadioGroup, syncRoving } from './radio-group.js?v=0.5.0';
-import { evidenceHtml } from './evidence.js?v=0.5.0';
+import { api } from './auth.js?v=0.5.1';
+import { bindRadioGroup, syncRoving } from './radio-group.js?v=0.5.1';
+import { evidenceHtml } from './evidence.js?v=0.5.1';
 
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));

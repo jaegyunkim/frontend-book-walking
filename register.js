@@ -1,5 +1,5 @@
 const errText = e => String(e?.message || '').trim() || '잠시 후 다시 시도해 주세요.';
-import {api,login} from './auth.js?v=0.5.0';
+import {api,login} from './auth.js?v=0.5.1';
 const form=document.querySelector('#requestForm');
 const result=document.querySelector('#result');
 const button=document.querySelector('#registerSubmit');

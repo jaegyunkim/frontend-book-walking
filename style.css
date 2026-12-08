@@ -50,7 +50,7 @@ dialog { border: 1px solid var(--hair); padding: 22px; max-width: 380px; width: 
 dialog::backdrop { background: rgba(17, 19, 23, .45); }
 
 /* 앱 셸 */
-.app { max-width: 640px; margin: 0 auto; padding-bottom: calc(var(--tabbar) + 24px + env(safe-area-inset-bottom)); }
+.app { max-width: var(--frame); margin: 0 auto; padding-bottom: calc(var(--tabbar) + 24px + env(safe-area-inset-bottom)); }
 .top { position: sticky; top: 0; z-index: 5; display: flex; justify-content: space-between; align-items: center; padding: 10px 16px; background: rgba(255,255,255,.96); border-bottom: 1px solid var(--hair); backdrop-filter: blur(6px); }
 .brand { display: flex; gap: 10px; align-items: center; }
 .brand b { display: block; font-size: 17px; line-height: 1.1; }
@@ -132,7 +132,6 @@ main { padding: 18px 16px; }
 .diary-list li { border-top: 1px solid var(--hair); padding: 12px 0; }
 .diary-list .when { font-family: var(--mono); font-size: 12px; color: var(--mute); }
 .empty { color: var(--mute); font-size: 14px; padding: 18px 0; border-top: 1px solid var(--hair); }
-@media (min-width: 700px) { main { padding: 28px 24px; } .card-lines { font-size: 20px; } }
 
 /* ---- 모바일 최적화(v0.1.1): 390px 기준, 손가락 터치 44px, iOS 자동 확대 방지(입력 16px) ---- */
 .top { padding-top: max(10px, env(safe-area-inset-top)); }
@@ -143,7 +142,7 @@ main { padding: 18px 16px; }
 .places li a { display: inline-block; padding: 4px 0; }
 .book .acts a { min-height: 40px; display: inline-flex; align-items: center; }
 input, select, textarea { font-size: 16px; }
-@media (max-width: 480px) {
+@media all { /* 휴대폰 폭 프레임(--frame 480px) 안에서는 항상 */
   main { padding: 14px 14px; }
   h2 { font-size: 19px; }
   .metric { padding: 0 8px; }
@@ -187,10 +186,10 @@ dialog .row.end { justify-content: flex-end; margin-top: 14px; } .row.between { 
 .top { gap: 8px; padding-left: 12px; padding-right: 12px; }
 .top-right .ghost, .admin-link { white-space: nowrap; padding: 8px 10px; font-size: 13px; }
 .top-right .icon-btn { min-width: 40px; }
-@media (max-width: 480px) { .brand small { display: none; } .brand b { font-size: 16px; } .brand img { width: 26px; height: 26px; } .timer { font-size: 12px; } .top-right { gap: 4px; } .top-right .icon-btn { min-width: 38px; font-size: 16px; } }
+@media all { /* 휴대폰 폭 프레임(--frame 480px) 안에서는 항상 */ .brand small { display: none; } .brand b { font-size: 16px; } .brand img { width: 26px; height: 26px; } .timer { font-size: 12px; } .top-right { gap: 4px; } .top-right .icon-btn { min-width: 38px; font-size: 16px; } }
 
 /* 목적지 상세: 작은 화면에서도 입력·조회 결과를 한 열로 읽는다. */
-#destinationDialog { max-width: 560px; max-height: 88vh; max-height: 88dvh; overflow-y: auto; overscroll-behavior: contain; overflow-wrap: anywhere; }
+#destinationDialog { max-width: min(560px, calc(var(--frame) - 24px)); max-height: 88vh; max-height: 88dvh; overflow-y: auto; overscroll-behavior: contain; overflow-wrap: anywhere; }
 .dest-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
 .dest-head .eyebrow { margin-bottom: 3px; }
 .dest-head button { flex: none; }
@@ -323,7 +322,7 @@ details.sec summary { font-weight: 700; min-height: 32px; cursor: pointer; }
 .empty { border-top: 0; background: var(--card); border-radius: var(--r); padding: 22px 16px; text-align: center; }
 .history .hist-day { background: var(--card); border-radius: var(--r); border-top: 0; box-shadow: var(--shadow); padding: 4px 14px; margin-bottom: 10px; }
 .filters select { border-radius: 10px; min-height: 40px; }
-@media (max-width: 480px) {
+@media all { /* 휴대폰 폭 프레임(--frame 480px) 안에서는 항상 */
   .metric-num { font-size: 20px; }
   .metric:first-child .metric-num { width: 58px; height: 58px; font-size: 20px; }
   .card-lines { font-size: 15.5px; }
@@ -627,13 +626,13 @@ button.act.act-primary .act-go { color: #fff; }
 /* 고정 머리줄·하단 메뉴·고정 '오늘의책 만들기' 아래로 키보드 포커스가 숨지 않게 */
 html { scroll-padding-top: calc(var(--top-h, 64px) + 8px); scroll-padding-bottom: calc(var(--tabbar) + 16px + env(safe-area-inset-bottom)); }
 .result { scroll-margin-top: 8px; }
-@media (max-width: 480px) {
+@media all { /* 휴대폰 폭 프레임(--frame 480px) 안에서는 항상 */
   html { scroll-padding-bottom: calc(var(--tabbar) + 84px + env(safe-area-inset-bottom)); }
   /* 고정 버튼 둘레를 카드색으로 채워 뒤의 칩 글자가 반쯤 비치지 않게 */
   .plan-form > button.primary { box-shadow: 0 0 0 6px var(--card), 0 8px 20px rgba(47,107,79,.28); }
 }
 /* 화면 높이가 낮으면(작은 휴대폰·가로 화면) 고정하지 않고 폼 끝에 둔다 */
-@media (max-width: 480px) and (max-height: 560px) {
+@media (max-height: 560px) {
   .plan-form > button.primary { position: static; box-shadow: none; }
   html { scroll-padding-bottom: calc(var(--tabbar) + 16px + env(safe-area-inset-bottom)); }
 }
@@ -672,7 +671,7 @@ button.act:focus-visible, .brand:focus-visible, .clear-btn:focus-visible, .eye-b
 .eb-role, .eb-when, .eb-reason { color: var(--mute); }
 .eb-reason { color: var(--ink2); }
 /* 도움말 */
-#helpDialog { max-width: 520px; max-height: 88vh; max-height: 88dvh; overflow-y: auto; overscroll-behavior: contain; }
+#helpDialog { max-width: min(520px, calc(var(--frame) - 24px)); max-height: 88vh; max-height: 88dvh; overflow-y: auto; overscroll-behavior: contain; }
 .faq details { border-top: 1px solid var(--hair); }
 .faq details:last-child { border-bottom: 1px solid var(--hair); }
 .faq summary { display: flex; align-items: center; min-height: 48px; padding: 6px 2px; font-weight: 700; color: var(--ink); cursor: pointer; }
@@ -692,9 +691,20 @@ button.act:focus-visible, .brand:focus-visible, .clear-btn:focus-visible, .eye-b
 .reg-flow .reg-sub { display: block; margin-top: 10px; font-weight: 800; color: var(--ink); }
 
 /* ===== 화면 틀 통일(0.1.6-42): 로그인·이용 신청·체험·로그인 후 앱이 모두 최대 640px · 같은 머리줄 · 같은 좌우 여백(main 규칙) · 첫 화면 큰 제목 34px ===== */
-.login-view.app-frame { display: block; min-height: 100vh; max-width: 640px; margin: 0 auto; padding: 0; place-items: initial; }
+.login-view.app-frame { display: block; min-height: 100vh; max-width: var(--frame); margin: 0 auto; padding: 0; place-items: initial; }
 .login-view.app-frame[hidden] { display: none; }
 .app-frame .login-card { max-width: none; width: 100%; }
 .try-login { display: inline-flex; align-items: center; min-height: 40px; padding: 0 14px; border: 1px solid var(--hair); border-radius: 999px; background: var(--card); color: var(--accent-text); font-weight: 700; font-size: 14px; text-decoration: none; white-space: nowrap; }
 .try-hero h1, .app-frame .login-card h1 { font-size: 34px; font-weight: 900; line-height: 1.2; letter-spacing: -1px; }
 .app-frame .login-card > h1:first-child { margin-top: 24px; } /* 맨 위 그림이 없는 카드(이용 신청)는 제목 위 여백 */
+
+/* ---- v0.5.1 모든 화면을 휴대폰 폭 한 칸으로(PC에서도 모바일 웹과 같은 비율) ---- */
+:root { --frame: 480px; }
+.tabbar { left: 0; right: 0; margin-inline: auto; max-width: var(--frame); }
+.toast { max-width: calc(min(100vw, var(--frame)) - 32px); }
+@media (min-width: 481px) {
+  html, body { background: #e6e4dd; }
+  .app, .login-view.app-frame { min-height: 100vh; min-height: 100dvh; background: var(--paper); box-shadow: 0 0 0 1px var(--hair), 0 18px 48px rgba(31,42,36,.10); }
+  .tabbar { border-left: 1px solid var(--hair); border-right: 1px solid var(--hair); }
+  .tabbar::after { left: -1px; right: -1px; }
+}
