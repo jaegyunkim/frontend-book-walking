@@ -1,4 +1,4 @@
-# PROGRESS · 가입 없이 체험 → 가입 유도 (v0.5.0, 브랜치 feat/try-page)
+# PROGRESS · 가입 없이 체험 → 가입 유도 (v0.5.0)
 
 오너 지시: frontend-tail-trail 의 페이지 구성과 같게 체험 페이지로 체험하고 가입 유도. 백엔드 짝: backend v0.2.0(같은 브랜치 이름).
 - 새 화면 try.html·try.js·try.css: 출발지 1곳(주소로 찾기·직접 입력, 현재 위치·자주 걷는 곳·한마디는 잠금) → 날짜 → 상황·누구와(선택) → 추천받기(하루 5번). 결과: 지수·날씨·근거 + 책 1권 + 코스 1곳, 잠금 칸 5개(오디오 워킹·책 더·코스 더·서점·관광지·실내에서 읽기) → 가입 안내 창, 가입 CTA 카드, 링크 공유, 체험 의견.
@@ -7,7 +7,7 @@
 - 가입(register.html·register.js): 비밀번호·확인 칸, 즉시 가입이면 자동 로그인 → 앱. 관리자 「체험 전환」「주소 통계」 메뉴(admin.js·admin.html·admin.css .fn-bar).
 - 버전 0.5.0(?v=·package.json), sw 캐시 v59 + 셸에 try.html. 꼬리길에 있던 결과 이미지 공유(캔버스)·강아지 캐릭터는 옮기지 않음(링크 공유만).
 시험: npm test 76/76(test/try.test.mjs 8개 추가, 로그인 화면 문구 기대값 변경). 헤드리스 Chrome 390px + 8890 백엔드: 첫 방문 → try.html, 지난 주소 미리 채움, 상황 칩 12개, 토요일·해운대 추천 성공(남은 횟수 표시), 잠금 5칸·가입 안내 창, 이어지기 저장, register 화면, ?login=1 로그인 화면, 가로 넘침·콘솔 오류 없음.
-- [ ] 푸시·배포(오너 승인 필요): 백엔드 v0.2.0 운영 배포(마이그레이션 107·108) 뒤 macmini → main → Pages ?v=0.5.0 확인
+- [x] 푸시·배포(2026-12-09, 백엔드 v0.2.0 배포 뒤): feat/try-page → macmini fast-forward·푸시, main fast-forward(eb29e6c..b3ddbd7), Pages: try.html·try.js·try.css·register.html 200, try.js?v=0.5.0, sw 캐시 v59, app.js 첫 방문 → try.html. 헤드리스 Chrome 390px: https://jaegyunkim.github.io/ → frontend-book-walking/try.html('오늘의책 · 가입 없이 체험'), 상황 칩 12개, 예외 없음
 
 ---
 
