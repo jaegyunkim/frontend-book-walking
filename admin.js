@@ -1,9 +1,9 @@
-import { ROLE_LABEL, policyText, limitsText, DAY_NOTE } from './role-policy.js?v=0.4.29';
+import { ROLE_LABEL, policyText, limitsText, DAY_NOTE } from './role-policy.js?v=0.5.0';
 import { approvalMailto } from './approval-email.js?v=0.1.7';
-import { visitsHtml } from './admin-visits.js?v=0.4.29';
-import { regResendButton, findAccountId, resendConfirmHtml, resendDone, resendFail } from './admin-resend.js?v=0.4.29';
+import { visitsHtml } from './admin-visits.js?v=0.5.0';
+import { regResendButton, findAccountId, resendConfirmHtml, resendDone, resendFail } from './admin-resend.js?v=0.5.0';
 // 오늘의책 관리자 화면(backend-go-fishing/frontend-go-fishing 운영관리와 동일 구성 + 플랜·코스 탭): 계정·세션·사용량·대화 로그·로그인/작업 기록. 관리자 계정으로 로그인한 탭에서만 동작.
-import { state, api, health, startTimer, syncAccount, setOnAuthLost, logout } from './auth.js?v=0.4.29';
+import { state, api, health, startTimer, syncAccount, setOnAuthLost, logout } from './auth.js?v=0.5.0';
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const dt = v => v ? new Date(v).toLocaleString('ko-KR', { timeZone: 'Asia/Seoul', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit' }) : '-';
@@ -231,6 +231,39 @@ const views = {
       $('#vRefresh').onclick = async () => { const b = $('#vRefresh'); b.disabled = true; b.textContent = '불러오는 중…'; await views.visits({ days }); };
     };
     draw(); visitsRedraw = draw;
+  },
+  // 체험 전환: 가입 없이 체험(try.html) → 가입 완료까지 단계별 사람 수(같은 날 같은 사람 1명, 체험에서 온 사람 기준)
+  async funnel(opt = {}) {
+    const days = [7, 14, 30, 90].includes(opt.days) ? opt.days : 14;
+    const { funnel: f } = await api(`/v1/admin/funnel?days=${days}`);
+    const max = Math.max(1, ...f.funnel.map(x => x.count));
+    const rows = f.funnel.map((x, i) => `<tr><td>${i + 1}. ${esc(x.label)}${x.partial ? ` <span class="sub">(${esc(x.since)}부터 집계)</span>` : ''}</td><td class="num"><b>${n(x.count)}</b>명</td><td class="num">${x.ofPrev == null ? '-' : pct(x.ofPrev)}</td><td class="num">${x.ofTry == null ? '-' : pct(x.ofTry)}</td><td class="num sub">${x.id === 'try_view' ? '-' : n(x.all) + '명'}</td><td style="width:30%"><span class="fn-bar" style="width:${Math.round(x.count / max * 100)}%"></span></td></tr>`).join('');
+    const daily = [...f.daily].reverse().map(d => `<tr><td>${esc(d.day)}</td>${d.collected ? f.steps.map(s => `<td class="num">${n(s.id === 'try_view' ? d.steps[s.id].visitors : d.steps[s.id].fromTry)}</td>`).join('') : `<td colspan="${f.steps.length}" class="sub">집계 전</td>`}</tr>`).join('');
+    view.innerHTML = `<div class="tool"><h2>체험 전환</h2><div class="acts">${[7, 14, 30, 90].map(d => `<button data-fdays="${d}"${d === days ? ' class="on"' : ''}>${d}일</button>`).join('')}</div></div>
+    <p class="sub">가입 없이 체험하는 첫 화면에서 가입 완료까지, 최근 ${days}일 동안 단계별로 몇 명이 이어졌는지예요. 같은 날 같은 사람(IP)은 1명이고, 2단계부터는 그날 체험 화면을 거친 사람만 세요. ${f.firstDay ? `${esc(f.firstDay)}부터 집계했어요.` : '아직 집계한 기록이 없어요.'}${f.configured === false ? ' (DB 미설정)' : ''}</p>
+    <div class="scroll"><table class="tbl"><tr><th>단계</th><th>체험에서 온 사람</th><th>앞 단계 대비</th><th>체험 대비</th><th>전체(체험 안 거친 사람 포함)</th><th></th></tr>${rows}</table></div>
+    <h3 style="margin-top:18px">일별</h3><div class="scroll"><table class="tbl"><tr><th>날짜</th>${f.steps.map(s => `<th>${esc(s.label)}</th>`).join('')}</tr>${daily}</table></div>
+    <p class="sub">체험 실행·가입 완료는 서버가 성공했을 때만 세요. IP 원문은 저장하지 않고(날마다 바뀌는 해시), 원자료는 2일 뒤 지우고 날짜별 숫자만 남겨요. 매일 오전 9시 어제 숫자를 로그인 채널로 보내요.</p>`;
+    view.querySelectorAll('[data-fdays]').forEach(b => b.onclick = () => views.funnel({ days: Number(b.dataset.fdays) }));
+  },
+  // 주소 통계: 체험판 '주소로 찾기'로 고른 출발지(시·도/시·군·구/동까지만 저장, 번지·IP 없음)
+  async addresses(opt = {}) {
+    const days = [7, 30, 90, 365].includes(opt.days) ? opt.days : 30;
+    const { addresses: a } = await api(`/v1/admin/demo-addresses?days=${days}`);
+    const bar = (v, max) => `<span class="fn-bar" style="width:${Math.round(v / Math.max(1, max) * 100)}%"></span>`;
+    const share = v => a.total ? (Math.round(v / a.total * 1000) / 10) + '%' : '-';
+    const sMax = Math.max(0, ...a.bySido.map(r => r.n)), rMax = Math.max(0, ...a.regions.map(r => r.n));
+    const sido = a.bySido.map(r => `<tr><td>${esc(r.sido)}</td><td class="num"><b>${n(r.n)}</b>건</td><td class="num">${share(r.n)}</td><td style="width:40%">${bar(r.n, sMax)}</td></tr>`).join('');
+    const regions = a.regions.map((r, i) => `<tr><td class="num sub">${i + 1}</td><td>${esc([r.sido, r.sigungu, r.dong].filter(Boolean).join(' '))}</td><td class="num"><b>${n(r.n)}</b>건</td><td style="width:35%">${bar(r.n, rMax)}</td></tr>`).join('');
+    const recent = a.recent.map(r => `<tr><td class="sub">${dt(r.created_at)}</td><td>${esc([r.sido, r.sigungu, r.dong].filter(Boolean).join(' '))}</td></tr>`).join('');
+    const empty = cols => `<tr><td colspan="${cols}" class="sub">아직 기록이 없어요.</td></tr>`;
+    view.innerHTML = `<div class="tool"><h2>주소 통계</h2><div class="acts">${[7, 30, 90, 365].map(d => `<button data-adays="${d}"${d === days ? ' class="on"' : ''}>${d}일</button>`).join('')}</div></div>
+    <p class="sub">가입 없이 체험하는 화면에서 '주소로 찾기'로 고른 출발지예요. 최근 ${days}일 동안 <b>${n(a.total)}건</b>.${a.configured === false ? ' (DB 미설정)' : ''}</p>
+    <h3 style="margin-top:14px">시·도별</h3><div class="scroll"><table class="tbl"><tr><th>시·도</th><th>건수</th><th>비율</th><th></th></tr>${sido || empty(4)}</table></div>
+    <h3 style="margin-top:18px">동별 많은 순(최대 100곳)</h3><div class="scroll"><table class="tbl"><tr><th>#</th><th>지역</th><th>건수</th><th></th></tr>${regions || empty(4)}</table></div>
+    <h3 style="margin-top:18px">최근 20건</h3><div class="scroll"><table class="tbl"><tr><th>시각</th><th>지역</th></tr>${recent || empty(2)}</table></div>
+    <p class="sub">시·도/시·군·구/읍·면·동까지만 저장해요(번지·도로명·IP·기기 구분값 없음). 같은 사람이 여러 번 고르면 여러 건으로 세요.</p>`;
+    view.querySelectorAll('[data-adays]').forEach(b => b.onclick = () => views.addresses({ days: Number(b.dataset.adays) }));
   },
   async reports() {
     const { reports } = await api('/v1/admin/reports?limit=90');

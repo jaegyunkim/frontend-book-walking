@@ -683,3 +683,18 @@ button.act:focus-visible, .brand:focus-visible, .clear-btn:focus-visible, .eye-b
 .faq summary::after, .wb-title::after { content: '▾'; flex: none; display: inline-block; margin-left: 6px; color: var(--accent); transition: transform .15s; }
 .faq details[open] > summary::after, .walk-basis[open] .wb-title::after { transform: rotate(180deg); }
 @media (prefers-reduced-motion: reduce) { .faq summary::after, .wb-title::after { transition: none; } }
+
+/* ===== v0.5.0 가입 없이 체험(try.html)·즉시 가입(register.html) 공용. 기반: frontend-tail-trail style.css ===== */
+.reg-flow { margin: 0 0 18px; padding: 14px; border-radius: var(--r-sm); background: var(--accent-soft); font-size: 14px; line-height: 1.6; color: var(--ink2); }
+.reg-flow b { color: var(--accent-text); }
+.reg-flow ol, .reg-flow ul { margin: 6px 0 0; padding-left: 20px; }
+.reg-flow ul { margin-top: 10px; }
+.reg-flow .reg-sub { display: block; margin-top: 10px; font-weight: 800; color: var(--ink); }
+
+/* ===== 화면 틀 통일(0.1.6-42): 로그인·이용 신청·체험·로그인 후 앱이 모두 최대 640px · 같은 머리줄 · 같은 좌우 여백(main 규칙) · 첫 화면 큰 제목 34px ===== */
+.login-view.app-frame { display: block; min-height: 100vh; max-width: 640px; margin: 0 auto; padding: 0; place-items: initial; }
+.login-view.app-frame[hidden] { display: none; }
+.app-frame .login-card { max-width: none; width: 100%; }
+.try-login { display: inline-flex; align-items: center; min-height: 40px; padding: 0 14px; border: 1px solid var(--hair); border-radius: 999px; background: var(--card); color: var(--accent-text); font-weight: 700; font-size: 14px; text-decoration: none; white-space: nowrap; }
+.try-hero h1, .app-frame .login-card h1 { font-size: 34px; font-weight: 900; line-height: 1.2; letter-spacing: -1px; }
+.app-frame .login-card > h1:first-child { margin-top: 24px; } /* 맨 위 그림이 없는 카드(이용 신청)는 제목 위 여백 */

@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#F7F5EF">
+  <meta name="color-scheme" content="light">
+  <meta name="description" content="오늘의책 — 가입 없이 1분 체험. 출발지와 날짜만 고르면 오늘 걷기 좋은지, 걷기 좋은 길 한 곳과 그 길에 어울리는 책 한 권을 추천해 드려요.">
+  <title>오늘의책 · 가입 없이 체험</title>
+  <!-- 링크 미리보기(카카오톡·문자 등). 수집기는 JS 를 실행하지 않아 각 페이지에 직접 둔다 -->
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="오늘의책">
+  <meta property="og:locale" content="ko_KR">
+  <meta property="og:title" content="오늘 어디를 걷고, 무슨 책을 읽을까요? · 오늘의책">
+  <meta property="og:description" content="가입 없이 1분 체험. 오늘 날씨로 걷기 지수를 보고, 걷기 좋은 길과 그 길에 어울리는 책을 추천해 드려요.">
+  <meta property="og:url" content="https://jaegyunkim.github.io/frontend-book-walking/try.html">
+  <link rel="canonical" href="https://jaegyunkim.github.io/frontend-book-walking/try.html">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css?v=0.5.0">
+  <link rel="stylesheet" href="try.css?v=0.5.0">
+</head>
+<body>
+  <div class="app try">
+    <header class="top">
+      <a class="brand" href="try.html" aria-label="오늘의책 체험 처음으로"><img src="assets/icon.svg" alt="" width="30" height="30"><div><b>오늘의책</b><small>걷기와 책</small></div></a>
+      <div class="top-right"><a class="try-login" href="index.html?login=1">로그인</a></div>
+    </header>
+
+    <main>
+      <section class="try-hero" aria-label="소개">
+        <p class="eyebrow">가입 없이 1분 체험</p>
+        <h1>오늘 어디를 걷고,<br><em>무슨 책을 읽을까요?</em></h1>
+        <p class="plan-lead">출발지와 날짜만 고르면 오늘 날씨로 걷기 지수를 보고, 걷기 좋은 길 한 곳과 그 길에 어울리는 책 한 권을 추천 드려요. 체험은 출발지 1곳, 하루 5번까지예요.</p>
+      </section>
+
+      <form id="tryForm" class="plan-form" autocomplete="off">
+        <section class="step" aria-labelledby="stepOriginTitle">
+          <h2 id="stepOriginTitle"><span class="step-no">1</span>출발지 선택</h2>
+          <p id="originNow" class="origin-now" aria-live="polite">아직 고르지 않았어요</p>
+          <div class="origin-btns">
+            <button type="button" id="btnGps" class="ghost" disabled aria-disabled="true" title="체험판에서는 주소로 찾기만 쓸 수 있어요">📍 현재 위치로</button>
+            <button type="button" id="btnAddr" class="ghost addr-on">🔎 주소로 찾기</button>
+          </div>
+          <button type="button" id="btnMorePlace" class="try-add">＋ 자주 걷는 곳 저장하기 <span class="lock-tag">가입하면</span></button>
+        </section>
+
+        <section class="step" aria-labelledby="stepDateTitle">
+          <h2 id="stepDateTitle"><span class="step-no">2</span>날짜 선택</h2>
+          <div id="dateChips" class="chips date-grid" role="radiogroup" aria-label="날짜"></div>
+        </section>
+
+        <section class="step" aria-labelledby="stepSitTitle">
+          <h2 id="stepSitTitle"><span class="step-no">3</span>상황 · 누구와 <small class="opt">선택</small></h2>
+          <div class="field"><span>상황 <em>예스24 상황별 베스트에서 책을 골라요</em></span><div id="situationChips" class="chips wrap sit-grid" role="radiogroup" aria-label="상황(선택)" aria-busy="true"></div></div>
+          <div class="field"><span>누구와</span><div id="companionChips" class="chips who-grid" role="radiogroup" aria-label="누구와 걷는지(선택)"></div></div>
+          <button type="button" id="btnMessage" class="try-add">✍️ 한마디로 말하면 AI가 골라 드려요 <span class="lock-tag">가입하면</span></button>
+        </section>
+
+        <button type="submit" id="btnTry" class="primary block">📚 오늘의책 추천받기</button>
+        <p id="tryLeft" class="try-left" aria-live="polite">오늘 체험 5번 중 5번 남았어요</p>
+        <p id="tryMsg" class="msg" role="alert"></p>
+      </form>
+
+      <div id="tryResult" class="result" tabindex="-1" aria-label="오늘의책 체험 결과"></div><p id="tryStatus" class="visually-hidden" role="status" aria-live="polite"></p>
+
+      <section class="try-foot">
+        <p>오늘의책은 날씨 자료로 계산한 참고용 정보예요. 걷기 전에 현장 상황을 꼭 확인해 주세요.</p>
+        <p><button type="button" id="btnOpinion" class="try-op-link">💬 의견 보내기</button> · <a href="index.html?login=1">이미 계정이 있어요 · 로그인</a></p>
+      </section>
+    </main>
+  </div>
+
+  <dialog id="addrDialog" class="sheet" aria-labelledby="addrTitle">
+    <div class="sheet-head"><h3 id="addrTitle">출발지 주소 찾기</h3><button type="button" id="addrClose" class="ghost small">닫기</button></div>
+    <p class="muted small-text">동네나 도로명으로 찾아 주세요. 정확한 주소는 저장하지 않고, 시·군·구·동 이름까지만 써요.</p>
+    <div id="postcodeBox" class="postcode-box"></div>
+    <p id="addrMsg" class="msg" role="alert"></p>
+    <button type="button" id="addrManualOpen" class="try-op-link addr-manual-link">주소 검색이 안 되나요? 동네 이름 직접 입력</button>
+    <form id="addrManual" class="addr-manual" hidden>
+      <label class="field"><span>동네 이름</span><input id="addrManualInput" maxlength="40" placeholder="예: 성수동, 해운대구 우동" autocomplete="off" enterkeyhint="done"></label>
+      <button type="submit" class="primary">이 동네로 정하기</button>
+    </form>
+  </dialog>
+
+  <dialog id="opinionDialog" class="sheet" aria-labelledby="opinionTitle">
+    <form id="opinionForm" autocomplete="off">
+      <div class="sheet-head"><h3 id="opinionTitle">의견 보내기</h3><button type="button" id="opinionClose" class="ghost small">닫기</button></div>
+      <p class="muted small-text">오늘의책을 체험해 보니 어떠셨나요? 좋았던 점, 불편했던 점, 바라는 점을 편하게 남겨 주세요. 가입하지 않아도 보낼 수 있어요.</p>
+      <div class="field"><span>만족도(선택)</span><div class="stars" role="radiogroup" aria-label="만족도"><button type="button" class="star" data-v="1" aria-label="1점">★</button><button type="button" class="star" data-v="2" aria-label="2점">★</button><button type="button" class="star" data-v="3" aria-label="3점">★</button><button type="button" class="star" data-v="4" aria-label="4점">★</button><button type="button" class="star" data-v="5" aria-label="5점">★</button></div></div>
+      <label class="field"><span>의견 <em id="opinionCount">0/500</em></span><textarea id="opinionText" maxlength="500" rows="5" placeholder="예) 우리 동네 도서관도 함께 알려 주면 좋겠어요."></textarea></label>
+      <p class="muted small-text">비밀번호·집 주소 같은 개인정보는 적지 말아 주세요. 하루 5번까지 보낼 수 있어요.</p>
+      <p id="opinionMsg" class="msg" role="alert"></p>
+      <button type="submit" id="opinionSend" class="primary block">의견 보내기</button>
+    </form>
+  </dialog>
+
+  <dialog id="betaDialog" class="sheet" aria-labelledby="betaTitle">
+    <div class="sheet-head"><h3 id="betaTitle">가입하면 바로 쓸 수 있어요</h3><button type="button" id="betaClose" class="ghost small">닫기</button></div>
+    <p id="betaReason" class="beta-reason"></p>
+    <ul class="beta-list">
+      <li>걷기 코스 3곳과 상황에 맞춘 책 3권을 AI가 골라 드려요</li>
+      <li>날씨·코스·책을 엮은 <b>2분 오디오 워킹</b>을 들을 수 있어요</li>
+      <li>코스 근처 서점·관광지, 비 오는 날 도서관·북카페까지 보여 드려요</li>
+      <li>내 책장·걷기 일기·자주 걷는 곳이 남고, 체험에서 고른 출발지가 그대로 이어져요</li>
+    </ul>
+    <a class="primary block try-cta" href="register.html">1분 만에 가입하기</a>
+    <p class="muted small-text">이메일·닉네임·비밀번호만 정하면 바로 가입되고, 기다리지 않고 바로 쓸 수 있어요.</p>
+    <a class="try-login-link" href="index.html?login=1">이미 계정이 있어요 · 로그인</a>
+  </dialog>
+
+  <div id="toast" class="toast" role="status" hidden></div>
+  <script src="config.js?v=0.5.0"></script>
+  <script src="telemetry.js?v=0.5.0"></script>
+  <script src="try.js?v=0.5.0" type="module"></script>
+  <script src="visit.js?v=0.5.0" type="module"></script>
+</body>
+</html>

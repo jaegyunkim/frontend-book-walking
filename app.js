@@ -1,11 +1,11 @@
-import { ROLE_LABEL, DAY_NOTE, policyText, logoutUsage, nextLoginText, timesKo } from './role-policy.js?v=0.4.29';
+import { ROLE_LABEL, DAY_NOTE, policyText, logoutUsage, nextLoginText, timesKo } from './role-policy.js?v=0.5.0';
 // 오늘의책 모바일 웹. 로그인·세션은 frontend-go-fishing/auth.js 를 그대로 쓴다(토큰은 sessionStorage, 서버가 만료 최종 판단).
-import { state, api, health, login, logout, startTimer, setOnAuthLost, setOnMustChange, saveAuth, syncAccount, remaining, sessionMinutes, loginQuota } from './auth.js?v=0.4.29';
+import { state, api, health, login, logout, startTimer, setOnAuthLost, setOnMustChange, saveAuth, syncAccount, remaining, sessionMinutes, loginQuota } from './auth.js?v=0.5.0';
 
 import { createDestinationDialog, pointOf } from './destination.js?v=0.1.8';
-import { bindRadioGroup, syncRoving } from './radio-group.js?v=0.4.29';
-import { evidenceHtml } from './evidence.js?v=0.4.29';
-import { deleteButton, confirmText as deleteConfirmText, DONE_MSG as DELETE_DONE, failMsg as deleteFailMsg } from './diary-delete.js?v=0.4.29';
+import { bindRadioGroup, syncRoving } from './radio-group.js?v=0.5.0';
+import { evidenceHtml } from './evidence.js?v=0.5.0';
+import { deleteButton, confirmText as deleteConfirmText, DONE_MSG as DELETE_DONE, failMsg as deleteFailMsg } from './diary-delete.js?v=0.5.0';
 const openDestination = createDestinationDialog(document, api);
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -622,7 +622,23 @@ document.querySelectorAll('input[data-clearable], textarea[data-clearable]').for
 // 값을 코드로 넣은 뒤(저장된 아이디 등) ⓧ 표시를 맞춘다. 함수 선언이라 모듈 초기화 순서와 무관
 function syncClearButtons() { document.querySelectorAll('input[data-clearable], textarea[data-clearable]').forEach(inp => { const b = inp.parentElement.querySelector('.clear-btn'); if (b) b.hidden = !inp.value; }); }
 let ending = false;
-function endSession(msg, reason = 'logout') { if (ending) return; ending = true; logout(reason); lastPlan = null; $('#planResult').innerHTML = ''; showLogin(msg); ending = false; }
+function endSession(msg, reason = 'logout') {
+  if (ending) return; ending = true; logout(reason); lastPlan = null; $('#planResult').innerHTML = ''; showLogin(msg); ending = false;
+  // 직접 로그아웃하면 첫 화면(가입 없이 체험)으로. 이용 시간 끝·15분 미사용·세션 끊김은 다시 로그인하도록 로그인 화면에 남긴다
+  if (reason === 'logout') location.replace('try.html?logout=1');
+}
+// 체험(try.html)에서 고른 날짜·상황·누구와를 가입·로그인 뒤 한 번만 폼에 채운다(7일 안, 출발지는 try.js 가 'bookwalking.origin' 으로 넘긴다)
+const CARRY_KEY = 'bookwalking.trialCarry', CARRY_MS = 7 * 86400000;
+function takeTrialCarry() {
+  try {
+    const c = JSON.parse(localStorage.getItem(CARRY_KEY) || 'null'); localStorage.removeItem(CARRY_KEY);
+    if (!c || !(Date.now() - c.at < CARRY_MS)) return false;
+    if (['today', 'tomorrow', 'after', 'sat', 'sun'].includes(c.date)) sel.date = c.date;
+    if (typeof c.situation === 'string' && situations.some(x => x.id === c.situation)) sel.situation = c.situation;
+    if (['solo', 'pair', 'family', 'group'].includes(c.companion)) sel.companion = c.companion;
+    return true;
+  } catch { return false; }
+}
 async function showApp() {
   $('#loginView').hidden = true; $('#appView').hidden = false;
   // 머리줄(관리자 버튼·남은 시간)을 먼저 채워 머리줄 높이가 나중에 바뀌며 본문이 밀리지 않게(시작 순서만 앞당김, 동작 같음)
@@ -637,6 +653,7 @@ async function showApp() {
   if (!situations.length) { try { situations = (await api('/v1/situations', { noAuth: true })).situations; } catch { situations = []; } drawForm(); }
   for (const s of ['#situationChips', '#bookSituationChips']) $(s).removeAttribute('aria-busy');
   if (!state.auth) return;
+  if (takeTrialCarry()) { drawForm(); toast('체험에서 고른 출발지와 조건을 이어서 채웠어요. 바로 만들어 보세요!', 4500); }
   if (state.auth.user?.mustChangePassword) openPw(true);
   refreshUsage();
   loadPlaces().then(showDailyTip);
@@ -702,6 +719,8 @@ setOnMustChange(() => openPw(true));
   if (h.error) return showLogin('서버에 연결하지 못했어요. 잠시 후 다시 시도해 주세요.');
   showLoginPolicy();
   if (state.authMode === 'off' || state.auth) return showApp();
+  // 처음 오는 사람은 로그인 화면이 아니라 가입 없이 체험하는 화면(try.html)으로. 로그인은 ?login=1 로 바로 들어온다.
+  if (!new URLSearchParams(location.search).has('login')) return location.replace('try.html');
   showLogin();
 })();
 if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
